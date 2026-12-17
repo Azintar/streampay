@@ -1,13 +1,13 @@
 "use client";
-import {useState} from "react";
+import {useEffect,useState} from "react";
 import {formatAmount} from "@/lib/format";
 import {matchInvoice,streamedDuringPeriod} from "@/lib/payroll/matching";
 import type {StreamView} from "@/lib/stream-types";
 type Invoice={id:string;reference:string;start:string;end:string;amount:string;note:string;reconciled:boolean};
 export default function ContractorInvoiceMatcher({stream,decimals,assetCode}:{stream:StreamView;decimals:number;assetCode:string}){
  const key=`streampay:invoice-reconciliation:${stream.id}`;
- const [reference,setReference]=useState(""),[start,setStart]=useState(""),[end,setEnd]=useState(""),[amount,setAmount]=useState(""),[note,setNote]=useState(""),[items,setItems]=useState<Invoice[]>([]),[loaded,setLoaded]=useState(false),[error,setError]=useState("");
- if(!loaded&&typeof window!=="undefined"){try{setItems(JSON.parse(localStorage.getItem(key)||"[]") as Invoice[])}catch{setItems([])}setLoaded(true)}
+ const [reference,setReference]=useState(""),[start,setStart]=useState(""),[end,setEnd]=useState(""),[amount,setAmount]=useState(""),[note,setNote]=useState(""),[items,setItems]=useState<Invoice[]>([]),[error,setError]=useState("");
+ useEffect(()=>{try{setItems(JSON.parse(window.localStorage.getItem(key)||"[]") as Invoice[])}catch{setItems([])}},[key]);
  let result:null|{earned:bigint;variance:bigint;percent:number|null;classification:string}=null;
  if(start&&end&&/^\d+$/.test(amount)){const a=Math.floor(new Date(start).getTime()/1000),b=Math.floor(new Date(end).getTime()/1000);if(Number.isFinite(a)&&Number.isFinite(b)&&b>a){const earned=streamedDuringPeriod(BigInt(stream.deposit),stream.startTime,stream.endTime,a,b),m=matchInvoice(BigInt(amount),earned);result={earned,...m}}}
  function save(next:Invoice[]){setItems(next);try{localStorage.setItem(key,JSON.stringify(next))}catch{setError("Unable to save in browser storage.")}}
