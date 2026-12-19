@@ -97,7 +97,7 @@ export default function ContractorInvoiceMatcher({ stream, decimals, assetCode }
     <section className="card" aria-labelledby="invoice-matcher-title">
       <h2 id="invoice-matcher-title">{t("invoice.title")}</h2>
       <p className="muted">{t("invoice.advisory")}</p>
-      {loadingHistory && {/* // i18n-ignore: transient indexer loading status */}<p role="status">Loading indexed stream history…</p>}
+      {loadingHistory && <p role="status">{/* // i18n-ignore: transient indexer loading status */}Loading indexed stream history…</p>}
       {historyError && <p role="alert" className="err">{historyError}</p>}
       <label>{t("invoice.reference")}<input value={reference} onChange={(e) => setReference(e.target.value)} /></label>
       <label>{t("invoice.periodStart")}<input type="datetime-local" value={start} onChange={(e) => setStart(e.target.value)} /></label>
