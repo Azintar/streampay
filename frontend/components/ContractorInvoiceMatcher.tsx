@@ -61,6 +61,7 @@ export default function ContractorInvoiceMatcher({ stream, decimals, assetCode }
   }, [stream.id]);
 
   let result: MatchResult | null = null;
+  let calculationError = "";
   if (history && start && end && /^\d+$/.test(amount)) {
     const a = Math.floor(new Date(start).getTime() / 1000);
     const b = Math.floor(new Date(end).getTime() / 1000);
@@ -69,12 +70,10 @@ export default function ContractorInvoiceMatcher({ stream, decimals, assetCode }
         const accounting = accountStreamPeriod(stream, history, a, b);
         result = { earned: accounting.streamed, withdrawn: accounting.withdrawn, ...matchInvoice(BigInt(amount), accounting.streamed) };
       } catch (cause) {
-        setAccountingError(cause instanceof Error ? cause.message : "Unable to calculate this period.");
+        calculationError = cause instanceof Error ? cause.message : "Unable to calculate this period.";
       }
     }
   }
-  const [accountingError, setAccountingError] = useState("");
-  useEffect(() => { setAccountingError(""); }, [start, end, amount, history]);
 
   function save(next: Invoice[]) {
     setItems(next);
@@ -83,7 +82,7 @@ export default function ContractorInvoiceMatcher({ stream, decimals, assetCode }
   }
   function add() {
     setError("");
-    if (!result) { setError(accountingError || "Enter a valid amount and period with complete stream history."); return; }
+    if (!result) { setError(calculationError || "Enter a valid amount and period with complete stream history."); return; }
     const startMs = new Date(start).getTime(), endMs = new Date(end).getTime();
     if (!Number.isFinite(startMs) || !Number.isFinite(endMs) || endMs <= startMs) { setError("Invoice end must be later than its start."); return; }
     if (items.some((x) => { const oldStart = new Date(x.start).getTime(), oldEnd = new Date(x.end).getTime(); return Number.isFinite(oldStart) && Number.isFinite(oldEnd) && startMs < oldEnd && oldStart < endMs; })) {
@@ -111,7 +110,7 @@ export default function ContractorInvoiceMatcher({ stream, decimals, assetCode }
         <p>{t("invoice.variance", { amount: formatAmount(result.variance, decimals), asset: assetCode, percent })}</p>
         <strong>{result.classification}</strong>
       </div>}
-      {accountingError && <p role="alert" className="err">{accountingError}</p>}
+      {calculationError && <p role="alert" className="err">{calculationError}</p>}
       <p className="muted">{t("invoice.withdrawalsNote")}</p>
       {error && <p role="alert" className="err">{error}</p>}
       <button type="button" onClick={add} disabled={loadingHistory || !history}>{t("invoice.save")}</button>
