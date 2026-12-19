@@ -61,6 +61,7 @@ export function accountStreamPeriod(stream: StreamView, events: readonly Account
     if (seen.has(id)) continue;
     seen.add(id);
     const at = eventTime(event), type = event.name ?? event.eventType ?? "", data = event.payload ?? event.data ?? {};
+    if (created && accruedAtStart === null && at > begin) accruedAtStart = accruedAt(begin);
     if (type === "stream_created" || type === "template_instantiated") {
       if (created) throw new Error("Indexer history contains duplicate stream creation events");
       created = true;
@@ -70,10 +71,12 @@ export function accountStreamPeriod(stream: StreamView, events: readonly Account
     } else if (type === "stream_topped_up") {
       const amount = int(data.amount) ?? 0n, newDeposit = int(field(data, "new_deposit", "newDeposit"));
       const added = newDeposit !== null ? newDeposit - deposit : amount;
-      if (!segments.length && deposit > 0n && end > start) segments = [{ start, end, allocation: deposit, basis: end - start }];
+      if (added > 0n && end > at) {
+        const prior = segments.length ? segments : [{ start, end, allocation: deposit, basis: end - start }];
+        segments = prior.filter(s => s.start < at).map(s => ({ ...s, end: s.end < at ? s.end : at })).filter(s => s.end > s.start);
+        segments.push({ start: at, end, allocation: added, basis: end - at });
+      }
       deposit = newDeposit ?? deposit + added;
-      const tail = segments[segments.length - 1];
-      if (tail) tail.allocation += added;
     } else if (type === "rate_change_accepted") {
       const effective = int(field(data, "effective_from", "effectiveFrom")) ?? at;
       const boundary = effective < start ? start : effective > end ? end : effective;
