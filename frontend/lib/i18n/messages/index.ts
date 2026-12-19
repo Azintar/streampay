@@ -138,6 +138,12 @@ export interface MessageParams {
   "invoice.variance": { amount: string; asset: string; percent: string };
   "invoice.percent": { value: string };
   "invoice.savedLine": { start: string; end: string; amount: string };
+  "templateHistory.pageTitle": { id: number };
+  "templateHistory.summary": { latest: string; count: number };
+  "templateHistory.gaps": { versions: string };
+  "templateHistory.version": { version: number };
+  "templateHistory.createdAt": { time: string };
+  "templateHistory.missingIntermediate": { version: number };
 }
 
 export type ParamsOf<K extends MessageKey> = K extends keyof MessageParams
@@ -263,6 +269,12 @@ export const MESSAGE_SAMPLES: { [K in keyof MessageParams]: MessageParams[K] } =
   "invoice.variance": { amount: "0,1", asset: "XLM", percent: "5.00%" },
   "invoice.percent": { value: "5.00" },
   "invoice.savedLine": { start: "2026-01-01", end: "2026-01-31", amount: "100" },
+  "templateHistory.pageTitle": { id: 7 },
+  "templateHistory.summary": { latest: "3", count: 2 },
+  "templateHistory.gaps": { versions: "2" },
+  "templateHistory.version": { version: 2 },
+  "templateHistory.createdAt": { time: "2026-01-01T00:00:00Z" },
+  "templateHistory.missingIntermediate": { version: 1 },
 };
 
 /** Every key, in catalog order. Used by the snapshot suite and the CI check. */
