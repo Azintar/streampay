@@ -1298,6 +1298,8 @@ export const en = {
   "payslip.errorRoster": "Enter the employee roster id.",
   "payslip.errorPeriod": "Choose a finished period: the end must be after the start and not in the future.",
   "invoice.title": "Contractor invoice matching",
+  "invoice.historyLoading": "Loading indexed stream history…",
+  "invoice.withdrawnInPeriod": "Withdrawn in period: {amount} {asset}",
   "invoice.advisory": "Advisory only: no transactions are submitted and no stream is changed.",
   "invoice.reference": "Invoice reference (optional)",
   "invoice.periodStart": "Period start",
