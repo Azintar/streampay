@@ -1303,6 +1303,8 @@ export const es: Record<MessageKey, string> = {
   "payslip.errorRoster": "Ingrese el id. de empleado en la nómina.",
   "payslip.errorPeriod": "Elija un período terminado: el fin debe ser posterior al inicio y no estar en el futuro.",
   "invoice.title": "Coincidencia de facturas de contratistas",
+  "invoice.historyLoading": "Cargando el historial indexado del stream…",
+  "invoice.withdrawnInPeriod": "Retirado en el periodo: {amount} {asset}",
   "invoice.advisory": "Solo informativo: no se envían transacciones ni se modifica ningún stream.",
   "invoice.reference": "Referencia de factura (opcional)",
   "invoice.periodStart": "Inicio del periodo",
