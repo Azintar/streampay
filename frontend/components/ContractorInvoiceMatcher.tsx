@@ -97,7 +97,7 @@ export default function ContractorInvoiceMatcher({ stream, decimals, assetCode }
     <section className="card" aria-labelledby="invoice-matcher-title">
       <h2 id="invoice-matcher-title">{t("invoice.title")}</h2>
       <p className="muted">{t("invoice.advisory")}</p>
-      {loadingHistory && <p role="status">Loading indexed stream history…</p>}
+      {loadingHistory && <p role="status">{t("invoice.historyLoading")}</p>}
       {historyError && <p role="alert" className="err">{historyError}</p>}
       <label>{t("invoice.reference")}<input value={reference} onChange={(e) => setReference(e.target.value)} /></label>
       <label>{t("invoice.periodStart")}<input type="datetime-local" value={start} onChange={(e) => setStart(e.target.value)} /></label>
@@ -106,7 +106,7 @@ export default function ContractorInvoiceMatcher({ stream, decimals, assetCode }
       <label>{t("invoice.note")}<textarea value={note} onChange={(e) => setNote(e.target.value)} /></label>
       {result && <div aria-live="polite">
         <p>{t("invoice.streamed", { amount: formatAmount(result.earned, decimals), asset: assetCode })}</p>
-        <p>Withdrawn in period: {formatAmount(result.withdrawn, decimals)} {assetCode}</p>
+        <p>{t("invoice.withdrawnInPeriod", { amount: formatAmount(result.withdrawn, decimals), asset: assetCode })}</p>
         <p>{t("invoice.variance", { amount: formatAmount(result.variance, decimals), asset: assetCode, percent })}</p>
         <strong>{result.classification}</strong>
       </div>}
