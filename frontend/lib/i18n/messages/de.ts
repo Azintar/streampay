@@ -1292,6 +1292,8 @@ export const de: Record<MessageKey, string> = {
   "payslip.errorRoster": "Geben Sie die Personalnummer des Arbeitnehmers ein.",
   "payslip.errorPeriod": "Wählen Sie einen abgeschlossenen Zeitraum: Das Ende muss nach dem Beginn liegen und darf nicht in der Zukunft liegen.",
   "invoice.title": "Rechnungsabgleich für Auftragnehmer",
+  "invoice.historyLoading": "Indexierter Stream-Verlauf wird geladen…",
+  "invoice.withdrawnInPeriod": "Im Zeitraum abgehoben: {amount} {asset}",
   "invoice.advisory": "Nur zur Information: Es werden keine Transaktionen übermittelt und keine Streams verändert.",
   "invoice.reference": "Rechnungsreferenz (optional)",
   "invoice.periodStart": "Zeitraum Beginn",
