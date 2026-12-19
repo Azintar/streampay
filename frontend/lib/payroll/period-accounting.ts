@@ -1,4 +1,4 @@
-import { streamedAt } from "@/lib/oracle";
+import { streamedAt } from "../oracle.ts";
 import type { StreamView } from "@/lib/stream-types";
 
 export interface AccountingEvent {
