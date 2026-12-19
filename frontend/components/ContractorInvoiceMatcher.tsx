@@ -37,9 +37,7 @@ export default function ContractorInvoiceMatcher({ stream, decimals, assetCode }
   const [note, setNote] = useState("");
   const [items, setItems] = useState<Invoice[]>([]);
   const [error, setError] = useState("");
-  const [history, setHistory] = useState<AccountingEvent[] | null>(null);
-  const [historyError, setHistoryError] = useState("");
-  const [loadingHistory, setLoadingHistory] = useState(true);
+  const [historyState, setHistoryState] = useState<{ streamId: string; status: "loading" | "loaded" | "error"; events: AccountingEvent[]; error: string }>({ streamId: stream.id, status: "loading", events: [], error: "" });
 
   useEffect(() => {
     try {
@@ -51,14 +49,26 @@ export default function ContractorInvoiceMatcher({ stream, decimals, assetCode }
 
   useEffect(() => {
     const controller = new AbortController();
-    setLoadingHistory(true);
-    setHistoryError("");
     loadStreamHistory(stream.id, controller.signal)
-      .then((events) => { if (!controller.signal.aborted) setHistory(events); })
-      .catch((cause: unknown) => { if (!controller.signal.aborted) { setHistory(null); setHistoryError(cause instanceof Error ? cause.message : "Unable to load stream history."); } })
-      .finally(() => { if (!controller.signal.aborted) setLoadingHistory(false); });
+      .then((events) => {
+        if (!controller.signal.aborted) setHistoryState({ streamId: stream.id, status: "loaded", events, error: "" });
+      })
+      .catch((cause: unknown) => {
+        if (!controller.signal.aborted) {
+          setHistoryState({
+            streamId: stream.id,
+            status: "error",
+            events: [],
+            error: cause instanceof Error ? cause.message : "Unable to load stream history.",
+          });
+        }
+      });
     return () => controller.abort();
   }, [stream.id]);
+
+  const history = historyState.streamId === stream.id && historyState.status === "loaded" ? historyState.events : null;
+  const historyError = historyState.streamId === stream.id && historyState.status === "error" ? historyState.error : "";
+  const loadingHistory = historyState.streamId !== stream.id || historyState.status === "loading";
 
   let result: MatchResult | null = null;
   let calculationError = "";
